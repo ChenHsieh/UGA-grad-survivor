@@ -110,7 +110,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .touch-2 .dot { width: 12px; height: 12px; }
 .touch-3 .dot { width: 18px; height: 18px; }
 .meters.leaning [data-stat] { transition: opacity 0.15s, box-shadow 0.2s; }
-.meters.leaning [data-stat]:not(.touch-1):not(.touch-2):not(.touch-3) { opacity: 0.4; }
+.meters.leaning .stat-item:not(.touch-1):not(.touch-2):not(.touch-3) { opacity: 0.4; }
 .stat-top { display: flex; align-items: center; gap: 4px; margin-bottom: 3px; }
 .stat-top .ui-icon { width: 15px; height: 15px; color: var(--dim); }
 .stat-top .stat-name { font-size: 12px; letter-spacing: 0.3px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -127,12 +127,11 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .stat-item.danger .stat-value { color: var(--down); }
 .stat-item.danger .stat-top .ui-icon, .stat-item.danger .stat-name { color: var(--down); }
 .stat-item.danger { box-shadow: 0 0 0 1.5px var(--down); background: rgba(255,90,70,0.08); }
-.stat-item.risky, .research.risky { box-shadow: 0 0 0 2px var(--down); animation: risky 0.7s ease-in-out infinite alternate; }
+.stat-item.risky { box-shadow: 0 0 0 2px var(--down); animation: risky 0.7s ease-in-out infinite alternate; }
 @keyframes risky { from { box-shadow: 0 0 0 2px var(--down); } to { box-shadow: 0 0 0 2px transparent; } }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
 .research { margin-top: 6px; }
-.research .dot { left: 9px; top: 29px; }
 .research-top { display: flex; align-items: center; gap: 5px; min-width: 0; margin-bottom: 5px; padding-left: 18px; }
 .research-top .ui-icon { width: 15px; height: 15px; color: var(--gold); }
 .research-top .stat-name { font-size: 12px; color: var(--dim); }

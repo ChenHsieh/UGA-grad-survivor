@@ -87,7 +87,10 @@ const NARRATOR_SEM = {
   8: 'Look up once in a while.',
   9: 'I can see the door from here.',
   10: 'Last one. Take your time. Not too much.',
+  11: 'Sixth year. You bought this one. Spend it well.',
 };
+const NARRATOR_PUSHED = 'One more. I have seen people do two.';   // semester 10 after pushing the defense back
+function narratorSem(n) { return n === 10 && defensePushed() ? NARRATOR_PUSHED : (NARRATOR_SEM[n] || ''); }
 const NARRATOR_REVEAL = {
   defended: 'You made it. Here is how I would describe you.',
   mastered_out: 'Not the road you planned. Here is who you were on it.',

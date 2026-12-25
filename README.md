@@ -17,9 +17,9 @@ Vanilla JavaScript and CSS. No package installation, build step, or game server.
 ## How to play
 
 1. Read the card. Drag it left or right to answer, or tap an answer to preview it and tap again to choose (one click with a mouse, or the arrow keys).
-2. While you lean toward an answer, dots appear over the bars it will move. A bigger dot means a bigger change. The dots never say up or down; the card text does.
+2. While you lean toward an answer, dots appear over Mind, Body, Wallet and Friends if it will move them. A bigger dot means a bigger change. The dots never say up or down; the card text does. Research gets no dot, so read the words to tell which answer gets work done.
 3. Keep **Mind, Body, Wallet and Friends** above zero. A bar at 20 or below turns red. Wallet or Friends under 20 also drain Mind and Body every card.
-4. Build **Research**. The line on the Research bar is what the next checkpoint needs, and each one asks for more: qualifying exam 20 (semester 4), committee 35 (semester 6), committee 50 (semester 8), defense 65 (semester 10). Research is checked after your answer at a checkpoint, so an answer that adds Research can carry you over.
+4. Build **Research**. The line on the Research bar is what the next checkpoint needs, and each one asks for more: qualifying exam 20 (semester 4), committee 35 (semester 6), committee 50 (semester 8), defense 65 (semester 10). You can push the defense back once: that is a whole extra semester, and the defense moves to semester 11. Research is checked after your answer at a checkpoint, so an answer that adds Research can carry you over.
 5. If a choice ends your run, you can take it back once.
 
 A first visit opens straight on the first card, playing the Overachiever; from the second run you pick a character. After the first semester of rotations you pick an advisor. A reload keeps your run: the title offers Continue. Add `?seed=anything` to the address to replay the same card draws.

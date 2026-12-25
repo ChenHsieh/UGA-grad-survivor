@@ -16,7 +16,7 @@ const WARN = 35;
 
 const SEM_LABELS = {
   1: 'Year 1, fall', 2: 'Year 1, spring', 3: 'Year 2, fall', 4: 'Year 2, spring', 5: 'Year 3, fall', 6: 'Year 3, spring',
-  7: 'Year 4, fall', 8: 'Year 4, spring', 9: 'Year 5, fall', 10: 'Year 5, spring'
+  7: 'Year 4, fall', 8: 'Year 4, spring', 9: 'Year 5, fall', 10: 'Year 5, spring', 11: 'Year 6, fall'
 };
 
 const escapeText = text => String(text).replace(/[&<>"']/g, ch =>
@@ -240,7 +240,8 @@ const SEM_CONTEXT = {
   7: 'Second committee meeting next semester.',
   8: 'Second committee meeting this semester.',
   9: 'Book the defense room this semester.',
-  10: 'Last semester. The defense is this one.',
+  10: () => defensePushed() ? 'Your extra semester. Book the defense room again at the end of it.' : 'Last semester. The defense is this one.',
+  11: 'Last semester. The defense is this one, and it cannot move again.',
 };
 function semContext(n) { const c = SEM_CONTEXT[n]; return typeof c === 'function' ? c() : (c || ''); }
 
@@ -257,7 +258,7 @@ function renderSemesterAdvance() {
     ${statRow(gameState.st)}
     ${gateLine()}
     <div class="sem-advance-cost">${next >= 6 ? 'Starting the semester costs Wallet −1 (rent) and Friends −1 (late PhD years are lonely).' : 'Starting the semester costs Wallet −1: rent goes up.'}</div>
-    <div class="narr-line">${narr(NARRATOR_SEM[next] || '')}</div>
+    <div class="narr-line">${narr(narratorSem(next))}</div>
     <button class="sem-advance-btn" onclick="continueSemester()">Start semester ${next}</button>
   </div>`;
 }
@@ -308,7 +309,6 @@ function renderPlay() {
   const rFloat = fresh && total.research ? `<span class="float r-float ${total.research > 0 ? 'up' : 'down'}">${signed(total.research)}</span>` : '';
   const gateNow = g.sem === gameState.semester;
   const research = `<div class="research ${r < g.need ? (gateNow ? 'short now' : 'short') : 'met'} ${gateCard ? 'on-gate' : ''}" data-stat="research">
-    <span class="dot" aria-hidden="true"></span>
     <div class="research-top">${statIcon('research')}<span class="stat-name">Research</span><span class="stat-value">${r}</span>${rFloat}
       <span class="gate-label">${g.name}, sem ${g.sem}: needs ${g.need}</span></div>
     <div class="research-bar"><div class="stat-fill" data-to="${r}" style="width:${shownFrom.research}%"></div>
@@ -353,6 +353,10 @@ function renderPlay() {
     if (hint) milestoneBox += `<div class="network-flavor">${hint.text}</div>`;
   }
 
+  if (card.id === 'ms_defense_sched' && defensePushed()) {
+    milestoneBox = '<div class="research-reveal warn">You pushed it back once already. Push again and you leave with a master’s.</div>' + milestoneBox;
+  }
+
   if (fresh) result.shown = true;
 
   return `<div class="play-screen">
@@ -362,7 +366,7 @@ function renderPlay() {
       <button class="help-btn" onclick="showHelp()" aria-label="How to play">?</button>
     </div>
     <div class="meters">
-      <div class="sem-row"><strong>Semester ${gameState.semester}</strong> of 10<span class="phase">${SEM_LABELS[gameState.semester] || ''}</span></div>
+      <div class="sem-row"><strong>Semester ${gameState.semester}</strong> of ${lastSemester()}<span class="phase">${SEM_LABELS[gameState.semester] || ''}</span></div>
       <div class="stats-bar">${STAT_DEFS.map(meter).join('')}</div>
       ${research}
     </div>
@@ -372,7 +376,7 @@ function renderPlay() {
     </div>
     <div class="card-container">
       <div class="card-ghost"></div>
-      ${gameState.strip ? `<button type="button" class="strip" id="strip" onclick="dismissStrip()"><span class="strip-sem">Semester ${gameState.strip.sem} <span class="strip-of">of 10</span></span><span class="strip-ctx">${SEM_LABELS[gameState.strip.sem] || ''}. ${semContext(gameState.strip.sem)}</span><span class="strip-narr">${narr(NARRATOR_SEM[gameState.strip.sem] || '')}</span><span class="strip-skip">Tap to continue</span></button>` : ''}
+      ${gameState.strip ? `<button type="button" class="strip" id="strip" onclick="dismissStrip()"><span class="strip-sem">Semester ${gameState.strip.sem} <span class="strip-of">of ${lastSemester()}</span></span><span class="strip-ctx">${SEM_LABELS[gameState.strip.sem] || ''}. ${semContext(gameState.strip.sem)}</span><span class="strip-narr">${narr(narratorSem(gameState.strip.sem))}</span><span class="strip-skip">Tap to continue</span></button>` : ''}
       <div class="card" id="card">
         <div class="card-tag">${escapeText(speakerFor(card))}</div>
         <div class="card-title">${card.title}</div>
@@ -463,7 +467,7 @@ function renderTranscript() {
     const [keep] = id.split('-'), found = save.badges.includes(id);
     return tile(`<span class="tr-art">${badgeArtSvg(id)}</span>`, bt(id).name, found ? keptLine(keep, id.split('-')[1]) : badgeHint(id), found);
   }).join('');
-  const endings = [['defended', 'Defended', 'Defend in semester 10'], ['mastered_out', 'Master’s', 'Leave with a master’s'], ['burnt_out', 'Burnt out', 'Let Mind hit 0'],
+  const endings = [['defended', 'Defended', 'Pass the defense'], ['mastered_out', 'Master’s', 'Leave with a master’s'], ['burnt_out', 'Burnt out', 'Let Mind hit 0'],
     ['hospitalized', 'Hospitalized', 'Let Body hit 0'], ['broke', 'Broke', 'Let Wallet hit 0'], ['disappeared', 'Disappeared', 'Let Friends hit 0']];
   const endingTiles = endings.map(([id, n, hint]) => tile(endingIcon(id), n, hint, save.endings.includes(id))).join('');
   const archTiles = Object.entries(ARCHETYPE_DATA).map(([k, d]) => { const f = save.archetypes.includes(k); return tile(archIcon(k), d.name, f ? d.perk : (ARCH_UNLOCK_HINTS[k] || 'Opens later'), f); }).join('');
@@ -668,9 +672,9 @@ function showHelp() {
     <div class="help-content" tabindex="-1">
       <h2 id="helpTitle">How to play</h2>
       <p>Drag the card left or right to answer. Or tap an answer to preview it, then tap it again to choose. With a mouse, one click chooses.</p>
-      <p>While you lean toward an answer, dots appear on the bars it will move. A bigger dot means a bigger change. The dots never say up or down. The card does.</p>
+      <p>While you lean toward an answer, dots appear on Mind, Body, Wallet and Friends if it will move them. A bigger dot means a bigger change. The dots never say up or down. The card does. Research gets no dot: read the words to tell which answer gets work done.</p>
       <div class="help-stat">${statIcon('mind')}<span><strong>Mind, Body, Wallet, Friends.</strong> If any of them hits 0, the run ends. At 20 or below they turn red. Wallet or Friends under 20 also cost you Mind and Body every card.</span></div>
-      <div class="help-stat">${statIcon('research')}<span><strong>Research</strong> is the long bar. The line across it is what the next exam or committee meeting needs. Each checkpoint asks for more: ${qualsNeed()}, ${GATE_NEED.ms_committee_1}, ${GATE_NEED.ms_committee_2}, then ${GATE_NEED.ms_defense} to defend in semester 10.</span></div>
+      <div class="help-stat">${statIcon('research')}<span><strong>Research</strong> is the long bar. The line across it is what the next exam or committee meeting needs. Each checkpoint asks for more: ${qualsNeed()}, ${GATE_NEED.ms_committee_1}, ${GATE_NEED.ms_committee_2}, then ${GATE_NEED.ms_defense} to defend in semester 10. You can push the defense back once, to semester 11.</span></div>
       <div class="help-stat">${statIcon('network')}<span><strong>Career contacts</strong> come from conferences and saying yes to people. They never end a run, but they change how your ending reads.</span></div>
       <p>Every run ends on a badge, wins and losses alike. It comes from the bar you protected most and the bar you let go. Your transcript on the title screen keeps them all.</p>
       <p>If a choice ends your run, you can take it back once.</p>

@@ -36,6 +36,10 @@ let gameState = {
   track: null, when: {}, badge: null, badgeSeen: false
 };
 
+// Pushing the defense back once buys one more semester; the run is 10 semesters otherwise.
+function defensePushed() { return gameState.memory.includes('defense_delayed'); }
+function lastSemester() { return defensePushed() ? 11 : 10; }
+
 function getPhase(semester) {
   if (semester <= 2) return 1;
   if (semester <= 6) return 2;
@@ -97,6 +101,10 @@ function startNextSemester() {
   if (gameState.semester > 4 && gameState.memory.includes('quals_retry_1') && !gameState.memory.includes('quals_passed')) {
     ms = MILESTONE_CARDS.find(c => c.id === 'ms_quals');
   }
+  // Pushed back once: book the room again in semester 10, defend in semester 11.
+  if (defensePushed() && gameState.semester >= 10) {
+    ms = MILESTONE_CARDS.find(c => c.id === (gameState.semester === 10 ? 'ms_defense_sched' : 'ms_defense'));
+  }
   gameState.nextMilestone = ms;
 }
 
@@ -110,6 +118,8 @@ function inSeason(c, sem) {
   if (c.season === 'spring') return sem % 2 === 0;
   return true;
 }
+// Cards that say how far off the defense is make sense only once the room is booked.
+function bookingOk(c) { return !c.booked || gameState.memory.includes('defense_scheduled'); }
 // A callback card needs `after` semesters to have passed since the card that set its flag.
 function callbackReady(c, sem) {
   if (c.minSem && sem < c.minSem) return false;
@@ -137,7 +147,7 @@ function drawCard() {
   cardPool = cardPool.filter(c => {
     if (c.minSem && sem < c.minSem) return false;
     if (c.maxSem && sem > c.maxSem) return false;
-    return inSeason(c, sem);
+    return inSeason(c, sem) && bookingOk(c);
   });
   cardPool = cardPool.filter(c => !gameState.memory.includes(c.id));
   // Some cards tell the same story twice (two rent hikes); seeing one removes the other.
@@ -225,21 +235,20 @@ function choose(side) {
   let effects = side === 'left' ? card.eL : card.eR;
 
   // Defense delay check
-  if (card.milestone && side === 'right' && card.id === 'ms_defense_sched' && gameState.memory.includes('defense_delayed')) {
+  if (card.milestone && side === 'right' && card.id === 'ms_defense_sched' && defensePushed()) {
     gameState.phase = 'ending';
     gameState.ending = 'mastered_out';
     gameState.cause = 'Delayed Too Long';
     return render();
   }
 
+  // The first push: a whole extra semester, through the same between-semester screen and costs as any other.
   if (!effects) {
-    gameState.cardCount++;
+    gameState.memory.push('defense_delayed');
     gameState.totalCards++;
-    gameState.semester++;
-    startNextSemester();
-    gameState.currentCard = drawCard();
-    render();
-    return;
+    gameState.nextSemester = gameState.semester + 1;
+    gameState.phase = 'semester_advance';
+    return render();
   }
 
   // Apply effects with archetype and PI perks
@@ -344,11 +353,11 @@ function choose(side) {
   if (gameState.st.mind <= 0) { gameState.phase='ending'; gameState.ending='burnt_out'; gameState.cause='Mind'; return render(); }
   if (gameState.st.bonds <= 0) { gameState.phase='ending'; gameState.ending='disappeared'; gameState.cause='Bonds'; return render(); }
   if (gameState.memory.includes('defended')) { gameState.phase='ending'; gameState.ending='defended'; return render(); }
-  if (gameState.semester > 10 && !gameState.memory.includes('defended')) { gameState.phase='ending'; gameState.ending='mastered_out'; gameState.cause='Time'; return render(); }
+  if (gameState.semester > lastSemester() && !gameState.memory.includes('defended')) { gameState.phase='ending'; gameState.ending='mastered_out'; gameState.cause='Time'; return render(); }
 
   if (gameState.cardCount >= 3 && !gameState.nextMilestone) {
     const nextSem = gameState.semester + 1;
-    if (nextSem > 10) {
+    if (nextSem > lastSemester()) {
       // Safety: should have already ended via defense or mastered_out checks above
       gameState.phase = 'ending'; gameState.ending = 'mastered_out'; gameState.cause = 'Time'; return render();
     }
@@ -545,7 +554,7 @@ function nextGate(sem = gameState.semester) {
   }
   if (sem <= 6 && !mem.includes('committee_1_passed')) return { id: 'ms_committee_1', name: 'Committee meeting', sem: 6, need: GATE_NEED.ms_committee_1, miss: 'Mind −' + COMMITTEE_PENALTY.ms_committee_1 };
   if (sem <= 8 && !mem.includes('committee_2_passed')) return { id: 'ms_committee_2', name: 'Committee meeting', sem: 8, need: GATE_NEED.ms_committee_2, miss: 'Mind −' + COMMITTEE_PENALTY.ms_committee_2 };
-  return { id: 'ms_defense', name: 'Defense', sem: 10, need: GATE_NEED.ms_defense, miss: 'no PhD, you leave with a master’s' };
+  return { id: 'ms_defense', name: 'Defense', sem: lastSemester(), need: GATE_NEED.ms_defense, miss: 'no PhD, you leave with a master’s' };
 }
 
 // Save the run's ending once, however many times the ending screen is drawn.

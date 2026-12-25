@@ -5,12 +5,13 @@ Written 2026-10-20 from js/engine.js and js/ui.js, then checked by playing six f
 
 ## Time in the game
 
-- A run is 10 semesters. Semester 1 is fall of year 1, semester 2 is spring, and so on: odd semesters are
+- A run is 10 semesters, or 11 if you push the defense back once in semester 9. Semester 1 is fall of year 1, semester 2 is spring, and so on: odd semesters are
   fall, even are spring, and semester s is year ceil(s/2). A semester is about 6 months.
 - A semester is 3 cards. After the third card the semester changes (a strip over the next card), except
   after a checkpoint, where a full screen shows what the checkpoint did.
 - Checkpoints: qualifying exam in semester 4 (Research 20), committee meetings in 6 and 8 (35, 50),
-  "Book the room" in 9, defense in 10 (65). A failed exam is retaken in a later semester, at most 3 tries.
+  "Book the room" in 9, defense in 10 (65). Pushed back once: three cards in 10, "Book the room" again, three cards
+  and the defense in 11. A second push ends the run ("Delayed Too Long"). A failed exam is retaken in a later semester, at most 3 tries.
 
 ## The advisor
 

@@ -38,7 +38,8 @@ document.addEventListener('focusin', function(e) {
   cards.forEach(c => c.classList.toggle('selected', c === card));
 });
 
-// ── Leaning: show which bars an answer moves, never which way ─────
+// ── Leaning: show which of the four bars an answer moves, never which way ─────
+// Research gets no dot: most Research changes are gains, so a dot there gave the good answer away unread.
 
 function resetLean() {
   lean = null; leanSource = null; busy = false; drag = null;
@@ -63,13 +64,13 @@ function setLean(side, source) {
   const fx = side ? predictEffects(side) : {};
   document.querySelectorAll('[data-stat]').forEach(el => {
     const stat = el.dataset.stat;
-    const size = side ? dotSize(fx[stat] || 0) : 0;
+    const size = side && stat !== 'research' ? dotSize(fx[stat] || 0) : 0;
     const dot = el.querySelector('.dot');
     el.classList.remove('touch-1', 'touch-2', 'touch-3', 'risky');
     if (size) {
       el.classList.add('touch-' + size);
       const v = gameState.st[stat];
-      if (stat !== 'research' && ((v <= DANGER && size >= 2) || Math.abs(fx[stat]) >= v)) el.classList.add('risky');
+      if ((v <= DANGER && size >= 2) || Math.abs(fx[stat]) >= v) el.classList.add('risky');
     }
     if (dot) dot.title = size ? ['', 'small change', 'medium change', 'big change'][size] : '';
   });
@@ -78,9 +79,11 @@ function setLean(side, source) {
   if (news) {
     if (side) {
       leanCount++;
-      const any = Object.keys(fx).length;
-      const tip = !any ? 'This answer moves nothing you can see.'
-        : (save.totalRuns <= 3 && gameState.totalCards < 2) ? 'Dots show which bars move. Bigger dot, bigger change.'
+      const any = Object.keys(fx).some(k => k !== 'research');
+      const pushing = side === 'right' && gameState.currentCard.id === 'ms_defense_sched';
+      const tip = pushing ? (defensePushed() ? 'This ends the PhD with a master’s.' : 'No bar moves. You get one more semester.')
+        : !any ? 'None of the four bars moves. Read the card for Research.'
+        : (save.totalRuns <= 3 && gameState.totalCards < 2) ? 'Bigger dot, bigger change. For Research, read the words.'
         : null;
       const how = source === 'drag' ? 'Let go to choose.' : source === 'tap' ? 'Tap again to choose.' : source === 'key' ? 'Press again to choose.' : '';
       news.innerHTML = `<span class="teach">${tip || how || 'Click to choose.'}</span>`;
