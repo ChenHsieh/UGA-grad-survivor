@@ -187,3 +187,12 @@ A fifth-year in your lab narrates: a promise on the first screen, one line at ea
 2026-10-20
 
 The screen after Begin no longer disappears after two seconds: it shows your character (what it changes, the starting bars) and says the advisor is chosen after semester 1, with a Start button. The advisor list lost its unexplained "dealt" tag; you pick the advisor yourself. Cards no longer say things the game cannot make true: "3 years left" in semester 1, "18 months of work" in semester 3, "It is March" in fall, a qualifying exam "10 weeks away" a year ahead, and no card mentions your advisor or committee before semester 2. Callback cards wait a few semesters after the card that set them. The semester strip waits for a tap, and the Start semester button stays on screen on small phones. Old saves load unchanged. `node test/timeline.test.mjs` checks every card against the semester it can appear in; `notes/FLOW.md` describes the real flow.
+
+---
+
+## v0.14: A real extra semester, and Research without a dot
+2026-12-25
+
+"Push it back one more semester" now does what it says. You play three cards in semester 10, book the room again, then play three more and defend in semester 11, with the usual cost of a new semester. Push a second time and the run ends; the take-back still works there. Cards that count down to the defense wait until the room is booked.
+
+Leaning toward an answer no longer puts a dot on Research. Most Research changes are gains, so the dot gave the good answer away without reading the card. The change still shows after you answer.
